@@ -1,3 +1,4 @@
+from decimal import Decimal
 from rest_framework import serializers
 from .models import Order, OrderItem
 from apps.products.serializers import ProductSerializer
@@ -39,8 +40,8 @@ class CreateOrderSerializer(serializers.Serializer):
         notes = self.validated_data.get('notes', '')
         
         subtotal = cart.subtotal
-        shipping_cost = 0  # Calculate based on address
-        tax = subtotal * 0.1  # 10% tax
+        shipping_cost = Decimal('0.00')  # Calculate based on address
+        tax = (subtotal * Decimal('0.10')).quantize(Decimal('0.01'))  # 10% tax
         total = subtotal + shipping_cost + tax
         
         import uuid

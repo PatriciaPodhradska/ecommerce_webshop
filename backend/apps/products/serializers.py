@@ -5,23 +5,7 @@ from django.utils.text import slugify
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = '__all__'
-        read_only_fields = ('id', 'created_at', 'updated_at')
-
-    def create(self, validated_data):
-        if not validated_data.get('slug'):
-            validated_data['slug'] = slugify(validated_data['name'])
-        if not validated_data.get('description'):
-            validated_data['description'] = ''
-        return super().create(validated_data)
-    
-    def update(self, instance, validated_data):
-    # Same auto‑generate for updates if needed
-        if not validated_data.get('slug'):
-            validated_data['slug'] = slugify(validated_data.get('name', instance.name))
-        if not validated_data.get('description'):
-            validated_data['description'] = ''
-        return super().update(instance, validated_data)
+        fields = ('id', 'image', 'is_primary')
 
 class CategorySerializer(serializers.ModelSerializer):
     children = serializers.SerializerMethodField()

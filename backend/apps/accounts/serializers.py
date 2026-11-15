@@ -7,8 +7,8 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'email', 'username', 'first_name', 'last_name', 
-                 'phone', 'avatar', 'is_verified', 'date_joined')
-        read_only_fields = ('id', 'is_verified', 'date_joined')
+                 'phone', 'avatar', 'is_verified', 'date_joined', 'is_staff', 'is_superuser')
+        read_only_fields = ('id', 'is_verified', 'date_joined', 'is_staff', 'is_superuser')
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])

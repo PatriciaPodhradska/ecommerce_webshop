@@ -20,7 +20,7 @@ class AddToCartView(APIView):
     def post(self, request):
         serializer = AddToCartSerializer(data=request.data)
         if serializer.is_valid():
-            product = serializer.validated_data['product']
+            product = serializer.validated_data['product_id']
             quantity = serializer.validated_data['quantity']
             
             cart, created = Cart.objects.get_or_create(user=request.user)

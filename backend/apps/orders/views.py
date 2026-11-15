@@ -22,7 +22,7 @@ class CreateOrderView(APIView):
         if not cart.items.exists():
             return Response({'error': 'Cart is empty'}, status=status.HTTP_400_BAD_REQUEST)
         
-        serializer = CreateOrderSerializer(data=request.data)
+        serializer = CreateOrderSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             order = serializer.save(user=request.user, cart=cart)
             # Clear the cart after order creation
