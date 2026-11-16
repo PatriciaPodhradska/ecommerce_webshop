@@ -1,10 +1,16 @@
 import random
 from decimal import Decimal
+from pathlib import Path
 
+from django.core.files import File
+from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
 from apps.products.models import Category, Product
+
+SEED_IMAGE = Path(__file__).resolve().parents[2] / 'seed_data' / 'mock-product.jpg'
+SEED_IMAGE_NAME = 'products/mock-product.jpg'
 
 ITEMS = [
     # (name, sku code, min price, max price, description)
@@ -32,7 +38,13 @@ class Command(BaseCommand):
             slug='clothing', defaults={'name': 'Clothing'}
         )
 
+        # All mock products share one stored file instead of 50 copies.
+        if not default_storage.exists(SEED_IMAGE_NAME):
+            with SEED_IMAGE.open('rb') as f:
+                default_storage.save(SEED_IMAGE_NAME, File(f))
+
         created = 0
+        images_added = 0
         for item_index, (item, code, low, high, description) in enumerate(ITEMS):
             for color_index, color in enumerate(COLORS):
                 number = item_index * len(COLORS) + color_index + 1
@@ -40,7 +52,7 @@ class Command(BaseCommand):
                 price = Decimal(rng.randint(low, high)) - Decimal('0.01')
                 stock = 0 if number % 10 == 0 else rng.randint(3, 80)
 
-                _, was_created = Product.objects.get_or_create(
+                product, was_created = Product.objects.get_or_create(
                     sku=f'MOCK-{code}-{color[:3].upper()}',
                     defaults={
                         'name': name,
@@ -54,7 +66,13 @@ class Command(BaseCommand):
                 )
                 created += was_created
 
+                if not product.image:
+                    product.image.name = SEED_IMAGE_NAME
+                    product.save(update_fields=['image'])
+                    images_added += 1
+
         self.stdout.write(self.style.SUCCESS(
             f'{created} mock products created in "{category.name}" '
-            f'({len(ITEMS) * len(COLORS) - created} already existed).'
+            f'({len(ITEMS) * len(COLORS) - created} already existed), '
+            f'image added to {images_added}.'
         ))

@@ -22,12 +22,13 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
     category_name = serializers.ReadOnlyField(source='category.name')
+    category_slug = serializers.ReadOnlyField(source='category.slug')
     in_stock = serializers.ReadOnlyField()
     
     class Meta:
         model = Product
         fields = ('id', 'name', 'slug', 'description', 'price', 'compare_price',
-                 'category', 'category_name', 'stock', 'in_stock', 'sku', 
+                 'category', 'category_name', 'category_slug', 'stock', 'in_stock', 'sku', 
                  'image', 'images', 'is_featured', 'created_at')
         extra_kwargs = {
             'slug': {'required': False, 'allow_blank': True},

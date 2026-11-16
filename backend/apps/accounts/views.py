@@ -5,7 +5,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import get_user_model
 from .models import Address
 from .serializers import (
-    UserSerializer, RegisterSerializer, LoginSerializer, AddressSerializer
+    UserSerializer, RegisterSerializer, LoginSerializer, AddressSerializer,
+    ChangePasswordSerializer,
 )
 
 User = get_user_model()
@@ -37,6 +38,22 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
     def get_object(self):
         return self.request.user
 
+class ChangePasswordView(APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save()
+        return Response({'message': 'Password changed successfully'})
+
+def _clear_other_defaults(address):
+    if address.is_default:
+        Address.objects.filter(
+            user=address.user, address_type=address.address_type, is_default=True
+        ).exclude(pk=address.pk).update(is_default=False)
+
 class AddressListView(generics.ListCreateAPIView):
     serializer_class = AddressSerializer
     permission_classes = (permissions.IsAuthenticated,)
@@ -45,7 +62,7 @@ class AddressListView(generics.ListCreateAPIView):
         return Address.objects.filter(user=self.request.user)
     
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        _clear_other_defaults(serializer.save(user=self.request.user))
 
 class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AddressSerializer
@@ -53,3 +70,6 @@ class AddressDetailView(generics.RetrieveUpdateDestroyAPIView):
     
     def get_queryset(self):
         return Address.objects.filter(user=self.request.user)
+
+    def perform_update(self, serializer):
+        _clear_other_defaults(serializer.save())

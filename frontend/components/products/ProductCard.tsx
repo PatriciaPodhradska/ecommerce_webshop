@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useCart } from '@/contexts/CartContext';
-import { Product } from '@/types';
+import type { Product } from '@/types';
 
 interface ProductCardProps {
     product: Product;
@@ -14,6 +14,11 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
     const { addToCart } = useCart();
+
+    const handleAddToCart = () => {
+        // CartContext already shows an error toast.
+        addToCart(product.id).catch(() => {});
+    };
 
     return (
         <Card className="group overflow-hidden">
@@ -24,6 +29,7 @@ export function ProductCard({ product }: ProductCardProps) {
                             src={product.image}
                             alt={product.name}
                             fill
+                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                             className="object-cover transition-transform group-hover:scale-105"
                         />
                     ) : (
@@ -56,7 +62,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     ${product.price}
                 </span>
                 <Button
-                    onClick={() => addToCart(product.id)}
+                    onClick={handleAddToCart}
                     disabled={!product.in_stock}
                     size="sm"
                 >

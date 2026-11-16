@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { CartProvider } from '@/contexts/CartContext';
+import { CartDrawer } from '@/components/cart/CartDrawer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
@@ -27,6 +28,7 @@ export default function RootLayout({
                         <main className="min-h-screen bg-background">
                             {children}
                         </main>
+                        <CartDrawer />
                         <Toaster position="bottom-right" />
                     </CartProvider>
                 </AuthProvider>

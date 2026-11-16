@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
@@ -16,9 +18,11 @@ import {
 import { ShoppingCart, User, Package, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 
+const mobileLinkClass = cn(buttonVariants({ variant: 'ghost' }), 'w-full justify-start');
+
 export function Navbar() {
     const { user, logout, isAuthenticated } = useAuth();
-    const { cart } = useCart();
+    const { cart, setDrawerOpen } = useCart();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     return (
@@ -32,34 +36,41 @@ export function Navbar() {
                     
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex md:items-center md:space-x-4">
-                        <Link href="/products">
-                            <Button variant="ghost">Products</Button>
+                        <Link href="/products" className={buttonVariants({ variant: 'ghost' })}>
+                            Products
                         </Link>
                         
                         {/* Cart Button */}
-                        <Link href="/cart">
-                            <Button variant="ghost" size="icon" className="relative">
-                                <ShoppingCart className="h-5 w-5" />
-                                {cart.total_items > 0 && (
-                                    <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center">
-                                        {cart.total_items}
-                                    </Badge>
-                                )}
-                            </Button>
-                        </Link>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="relative"
+                            onClick={() => setDrawerOpen(true)}
+                            aria-label={`Open cart, ${cart.total_items} ${cart.total_items === 1 ? 'item' : 'items'}`}
+                        >
+                            <ShoppingCart className="h-5 w-5" />
+                            {cart.total_items > 0 && (
+                                <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center">
+                                    {cart.total_items}
+                                </Badge>
+                            )}
+                        </Button>
                         
-                        {/* User Menu - Desktop (without asChild) */}
+                        {/* User Menu - Desktop */}
                         {isAuthenticated ? (
                             <DropdownMenu>
-                                <DropdownMenuTrigger>
-                                    <Button variant="ghost" size="icon" className="rounded-full">
-                                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                                            {user?.username?.charAt(0).toUpperCase() || 'U'}
-                                        </div>
-                                    </Button>
+                                <DropdownMenuTrigger
+                                    render={<Button variant="ghost" size="icon" className="rounded-full" />}
+                                    aria-label="Account menu"
+                                >
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                        {user?.username?.charAt(0).toUpperCase() || 'U'}
+                                    </div>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                    <DropdownMenuLabel>{user?.username}</DropdownMenuLabel>
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuLabel>{user?.username}</DropdownMenuLabel>
+                                    </DropdownMenuGroup>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem>
                                         <Link href="/account" className="flex w-full items-center">
@@ -68,7 +79,7 @@ export function Navbar() {
                                         </Link>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem>
-                                        <Link href="/orders" className="flex w-full items-center">
+                                        <Link href="/account/orders" className="flex w-full items-center">
                                             <Package className="mr-2 h-4 w-4" />
                                             My Orders
                                         </Link>
@@ -81,8 +92,8 @@ export function Navbar() {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
-                            <Link href="/account/login">
-                                <Button variant="ghost">Login</Button>
+                            <Link href="/account/login" className={buttonVariants({ variant: 'ghost' })}>
+                                Login
                             </Link>
                         )}
                     </div>
@@ -102,21 +113,19 @@ export function Navbar() {
                 {/* Mobile Navigation */}
                 {mobileMenuOpen && (
                     <div className="md:hidden border-t py-4 space-y-2">
-                        <Link href="/products" onClick={() => setMobileMenuOpen(false)}>
-                            <Button variant="ghost" className="w-full justify-start">Products</Button>
+                        <Link href="/products" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                            Products
                         </Link>
-                        <Link href="/cart" onClick={() => setMobileMenuOpen(false)}>
-                            <Button variant="ghost" className="w-full justify-start">
-                                Cart ({cart.total_items})
-                            </Button>
+                        <Link href="/cart" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                            Cart ({cart.total_items})
                         </Link>
                         {isAuthenticated ? (
                             <>
-                                <Link href="/account" onClick={() => setMobileMenuOpen(false)}>
-                                    <Button variant="ghost" className="w-full justify-start">My Account</Button>
+                                <Link href="/account" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                                    My Account
                                 </Link>
-                                <Link href="/orders" onClick={() => setMobileMenuOpen(false)}>
-                                    <Button variant="ghost" className="w-full justify-start">My Orders</Button>
+                                <Link href="/account/orders" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                                    My Orders
                                 </Link>
                                 <Button 
                                     variant="ghost" 
@@ -130,8 +139,8 @@ export function Navbar() {
                                 </Button>
                             </>
                         ) : (
-                            <Link href="/account/login" onClick={() => setMobileMenuOpen(false)}>
-                                <Button variant="ghost" className="w-full justify-start">Login</Button>
+                            <Link href="/account/login" className={mobileLinkClass} onClick={() => setMobileMenuOpen(false)}>
+                                Login
                             </Link>
                         )}
                     </div>

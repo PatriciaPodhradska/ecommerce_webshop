@@ -6,6 +6,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 
+// Only same-site paths are allowed, so ?next= can't send users to another domain.
+function getRedirectTarget() {
+    const next = new URLSearchParams(window.location.search).get('next');
+    return next?.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/account';
+}
+
 export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -22,7 +28,7 @@ export default function LoginPage() {
 
         try {
             await login(email, password);
-            router.push('/account'); // Redirect to account page after login
+            router.push(getRedirectTarget());
         } catch (err: any) {
             setError(err.response?.data?.detail || 'Login failed. Please check your credentials.');
         } finally {

@@ -12,6 +12,7 @@ interface AuthContextType {
     login: (email: string, password: string) => Promise<void>;
     register: (userData: RegisterData) => Promise<void>;
     logout: () => void;
+    updateUser: (user: User) => void;
     isAuthenticated: boolean;
 }
 
@@ -100,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             login,
             register,
             logout,
+            updateUser: setUser,
             isAuthenticated: !!user
         }}>
             {children}

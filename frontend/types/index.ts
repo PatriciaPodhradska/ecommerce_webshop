@@ -31,6 +31,7 @@ export interface Product {
     compare_price?: string;
     category: number;
     category_name: string;
+    category_slug: string;
     stock: number;
     in_stock: boolean;
     sku: string;
@@ -46,12 +47,15 @@ export interface ProductImage {
     is_primary: boolean;
 }
 
+export type CartItemIssue = 'unavailable' | 'out_of_stock' | 'insufficient_stock';
+
 export interface CartItem {
     id: number;
     product: Product;
     quantity: number;
     subtotal: string;
-    created_at: string;
+    issue: CartItemIssue | null;
+    created_at: string | null;
 }
 
 export interface Cart {
@@ -59,8 +63,13 @@ export interface Cart {
     items: CartItem[];
     total_items: number;
     subtotal: string;
-    created_at: string;
-    updated_at: string;
+    shipping_cost: string;
+    tax: string;
+    tax_rate: string;
+    total: string;
+    can_checkout: boolean;
+    created_at: string | null;
+    updated_at: string | null;
 }
 
 export interface Address {
@@ -76,16 +85,27 @@ export interface Address {
     is_default: boolean;
 }
 
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+
+export interface OrderItem {
+    id: number;
+    product: Product;
+    quantity: number;
+    price: string;
+    subtotal: string;
+}
+
 export interface Order {
     id: number;
     order_number: string;
-    status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+    status: OrderStatus;
     subtotal: string;
     shipping_cost: string;
     tax: string;
     total: string;
-    shipping_address: Address;
+    shipping_address: Address | null;
     notes: string;
+    items: OrderItem[];
     created_at: string;
 }
 
